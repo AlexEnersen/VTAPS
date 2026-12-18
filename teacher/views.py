@@ -373,7 +373,7 @@ def gamePage(game):
         # context['group_ae_graph'] = groupAttributeGraph(game, studentList, 'AE')
         # context['group_iwue_graph'] = groupAttributeGraph(game, studentList, 'IWUE')
         # context['group_wnipi_graph'] = groupAttributeGraph(game, studentList, 'WNIPI')
-        context['group_pfp_graph'] = groupAttributeGraph(game, studentList, 'PFP')
+        # context['group_pfp_graph'] = groupAttributeGraph(game, studentList, 'PFP')
         context['group_nue_graph'] = groupAttributeGraph(game, studentList, 'NUE')
         # context['group_wue_graph'] = groupAttributeGraph(game, studentList, 'WUE')
         context['group_wp_graph'] = groupAttributeGraph(game, studentList, 'WP')
@@ -654,7 +654,7 @@ def downloadClass(request, id):
             fertigation_irr_total = round(sum(gameProfile.fertigation), 1)
             final_yield = round(gameProfile.projected_yields[-1], 1)
             cost_per_bushel = round(gameProfile.total_cost / final_yield, 2)
-            pfp = round(gameProfile.partialFactorProductivity, 1)
+            nue = round(gameProfile.nitrogenUseEfficiency, 1)
             n_leaching = round(gameProfile.nitrogen_leaching, 1)
             yield_vs_et = round(gameProfile.yield_vs_et, 1)
             profit = round(gameProfile.profit, 2)
@@ -664,12 +664,12 @@ def downloadClass(request, id):
             fertigation_irr_total = -1
             final_yield = -1
             cost_per_bushel = -1
-            pfp = -1
+            nue = -1
             n_leaching = -1
             yield_vs_et = -1
             profit = -1
         
-        writer.writerow([player, irr_total, fert_total, fertigation_irr_total, final_yield, cost_per_bushel, pfp, n_leaching, yield_vs_et, profit])
+        writer.writerow([player, irr_total, fert_total, fertigation_irr_total, final_yield, cost_per_bushel, nue, n_leaching, yield_vs_et, profit])
 
     data = buf.getvalue().encode("utf-8-sig")
         

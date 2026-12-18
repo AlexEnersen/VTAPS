@@ -26,6 +26,7 @@ from django.views.decorators.csrf import csrf_protect, csrf_exempt
 from django.contrib.auth import logout
 from botocore.exceptions import ClientError
 import random
+import pandas as pd
 
 environment = os.environ['ENV']
 
@@ -639,12 +640,11 @@ def finalResults(request, gameProfile):
     gameProfile.nitrogen_uptake = n_uptake
 
     context['NSufficiency'] = gameProfile.nitrogen_sufficiency
-    context['PFP'] = round(totalFert / finalYield, 2)
-    context['NUE'] = round((getNitrogenUptake(date, gameOutputs) / totalFert) * 100, 0)
+    context['NUE'] = round(totalFert / finalYield, 2)
+    # context['NUE'] = round((getNitrogenUptake(date, gameOutputs) / totalFert) * 100, 0)
     context['WUE'] = round(finalYield / totalET, 1)
     context['WP'] = round(finalYield / totalIrr, 1)
 
-    gameProfile.partialFactorProductivity = context['PFP']
     gameProfile.nitrogenUseEfficiency = context['NUE']
     gameProfile.waterUseEfficiency = context["WUE"]
     gameProfile.waterProductivity = context['WP']
@@ -1210,7 +1210,7 @@ def getHistory(date, start_day, gameInputs, gameOutputs, weeklyFertilizer):
         else:
             rain = mmToInches(float(items[4]))
             history['rain'].append(rain)
-            if currDay >= day-6:
+            if currDay >= day - 6:
                 recentHistory['rain'].append(rain)
     
     onIrrigation = False
@@ -1484,11 +1484,11 @@ def downloadOutputs(gamePath):
     except:
         return False
     
-def createCSV(irr_total, fert_total, final_yield, final_bushel_cost, pfp, nleaching, yieldVsET, gameProfile, et_history):
+def createCSV(irr_total, fert_total, final_yield, final_bushel_cost, nue, nleaching, yieldVsET, gameProfile, et_history):
     buf = io.StringIO(newline='')
     writer = csv.writer(buf)
     writer.writerow(["Irrigation Total (in)", "Fertilizer Total (lbs)", "Final Yield (bu/ac)", "$ Cost/bu", "Nitrogen Use Efficiency (lbs. N/bu)", "N Leaching (lbs/ac)", "Yield vs ET (bu/in)"])
-    writer.writerow([round(irr_total, 1), round(fert_total, 1), round(final_yield, 1), round(final_bushel_cost, 2), round(pfp, 1), round(nleaching, 1), round(yieldVsET, 1)])
+    writer.writerow([round(irr_total, 1), round(fert_total, 1), round(final_yield, 1), round(final_bushel_cost, 2), round(nue, 1), round(nleaching, 1), round(yieldVsET, 1)])
 
     initWeek = gameProfile.game.initWeek
     fertigationIndex = 0
@@ -1702,4 +1702,98 @@ def createSimulatedGame(date, game, gamePath, gameInputs):
                 gameInputsSimulated['MZX_content'] = addIrrigation(gameInputsSimulated['MZX_content'], [1, 1], fertQuantity, int(date) + (7 * (weekNum)), weekNum)
                 gameInputsSimulated['MZX_content'] = addFertilizer(gameInputsSimulated['MZX_content'], fertQuantity, [1, 1], int(date) + (7 * (weekNum)), game.game.waterNitrates)
 
-            computeDSSAT(game.hybrid, gameInputsSimulated, simulatedGamePath)
+#             computeDSSAT(game.hybrid, gameInputsSimulated, simulatedGamePath)
+
+# def getDSSATFiles():
+#     import copy
+
+#     gamePath = 'id-4'
+
+#     MZX_content = ""
+#     with open(f'mzx_files/cleaned/{FILENAME}', 'r') as f:
+#         MZX_content = f.read().split("\n")
+
+#     with open("NE.SOL", 'r') as f:
+#         SOL_content = f.read()
+
+#     # irrigationAmounts = [0, 0.05, 0.10, 0.15, 0.20, 0.25]
+#     irrigationAmounts = [0.75]
+#     fertilizerAmounts = range(0, 310, 10)
+#     hybrids = ['IB2074 Channel213-19VTPRIB', 'IB2075 Fontanelle 11D637', 'IB2073 Pioneer 0801AM']
+#     weatherFiles = ['NEME2001.WTH', 'NEME2401.WTH', 'NEME2501.WTH']
+#     # weatherFiles = ['NEME2001.WTH', 'NEME1001.WTH', 'NEME1901.WTH']
+
+#     # 2025 - Hot & Rainy
+#     # 2011 - Mild & Rainy
+#     # 2019 - Cold & Rainy
+#     # 2024 - Hot & Normal
+#     # 2010 - Mild & Normal
+#     # 2009 - Cold & Normal
+#     # 2020 - Hot & Dry
+#     # 2022 - Mild & Dry
+#     # N/A  - Cold & Dry
+
+#     fertilizerWeeks = [1, 6, 9, 10, 12, 14, 15]
+#     fertilizerProfile = [0.3, 0.3, 0.08, 0.08, 0.08, 0.08, 0.08]
+
+#     start_date = getDate(MZX_content)
+#     start_day = int(start_date) % 1000
+#     MZX_content = setSeedingRate(MZX_content, 32000)
+
+#     rows = []    
+
+#     for weatherFile in weatherFiles:
+#         print("WEATHER ITER:", weatherFile)
+#         file = open(f"weather_files/{weatherFile}")
+#         fileContents = file.read().split("\n")
+#         weather_content = changeWeatherYear(fileContents, 2020)
+#         forecast_content = forecastWeather(weather_content).split("\n")
+
+#         for irrAmount in irrigationAmounts:
+#             print("IRRIGATION ITER:", irrAmount)
+#             irr_content = copy.deepcopy(MZX_content)
+#             for week in range(21):
+#                 date = int(start_date) + (week*7)
+#                 irr_content = addIrrigation(irr_content, [irrAmount, irrAmount], 0, date, week)
+
+#             for fertAmount in fertilizerAmounts:
+#                 print("FERTILIZER ITER:", fertAmount)
+#                 fert_content = copy.deepcopy(irr_content)
+#                 for index, week in enumerate(fertilizerWeeks):
+#                     fertilizerQuantity = str(round(fertAmount * fertilizerProfile[index], 2))
+#                     date = int(start_date) + ((week-1)*7)
+#                     fert_content = addFertilizer(fert_content, fertilizerQuantity, [0, 0], date, 0)
+
+#                 for hybrid in hybrids:
+#                     print("HYBRID ITER:", hybrid)
+#                     hybrid_content = copy.deepcopy(fert_content)
+#                     hybrid_content = setHybrid(hybrid_content, hybrid)
+
+#                     gameInputs = {'MZX_name': FILENAME, 
+#                                     'MZX_content': hybrid_content, 
+#                                     'SOL_name': 'NE.SOL', 
+#                                     'SOL_content': SOL_content,
+#                                     'WTH_name': "NEME2001.WTH",
+#                                     'WTH_content': weather_content,
+#                                     'forecast_content': forecast_content}
+
+#                     computeDSSAT(hybrid, gameInputs, gamePath)
+
+#                     time.sleep(10)
+
+#                     gameOutputs = downloadOutputs(gamePath)
+
+#                     try:
+
+#                         finalYield = getFinalYield(gameOutputs)
+
+#                     except:
+#                         print("ERROR")
+#                         continue
+
+#                     leached = getNitrogenLeaching(str(int(start_date)+(7*21)), start_day, gameOutputs)
+
+#                     rows.append({"Yield": finalYield, "N Leached": leached, "Weather File": weatherFile, "Hybrid": hybrid, "Irrigation Amount": irrAmount, "Fertilizer Amount": fertAmount, "Fertilizer Proportions": fertilizerProfile})
+
+#     df = pd.DataFrame(rows)
+#     df.to_csv("yieldOutputs.csv", index=False)
