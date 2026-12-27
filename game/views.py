@@ -1702,7 +1702,7 @@ def createSimulatedGame(date, game, gamePath, gameInputs):
                 gameInputsSimulated['MZX_content'] = addIrrigation(gameInputsSimulated['MZX_content'], [1, 1], fertQuantity, int(date) + (7 * (weekNum)), weekNum)
                 gameInputsSimulated['MZX_content'] = addFertilizer(gameInputsSimulated['MZX_content'], fertQuantity, [1, 1], int(date) + (7 * (weekNum)), game.game.waterNitrates)
 
-#             computeDSSAT(game.hybrid, gameInputsSimulated, simulatedGamePath)
+            computeDSSAT(game.hybrid, gameInputsSimulated, simulatedGamePath)
 
 # def getDSSATFiles():
 #     import copy
