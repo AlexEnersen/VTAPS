@@ -34,13 +34,13 @@
 @C   PCR ICDAT  ICRT  ICND  ICRN  ICRE  ICWD ICRES ICREN ICREP ICRIP ICRID ICNAME
  1    SB 20001   -99     0     1     1     0     0   -99     0   100   -99 -99
 @C  ICBL  SH2O  SNH4  SNO3
- 1     5  .333    .3   2.3
- 1    31  .333    .3   2.3
- 1    61  .294    .3   2.3
- 1    91  .257    .3   2.3
- 1   122  .245    .3   2.3
- 1   152  .245    .3   2.3
- 1   183  .245    .3   2.3
+ 1     5  .307    .3   2.3
+ 1    31  .307    .3   2.3
+ 1    61   .27    .3   2.3
+ 1    91  .235    .3   2.3
+ 1   122  .224    .3   2.3
+ 1   152  .224    .3   2.3
+ 1   183  .224    .3   2.3
 
 *PLANTING DETAILS
 @P PDATE EDATE  PPOP  PPOE  PLME  PLDS  PLRS  PLRD  PLDP  PLWT  PAGE  PENV  PLPH  SPRL                        PLNAME
